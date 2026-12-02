@@ -13,14 +13,19 @@ services:
       EULA: "TRUE"
       TYPE: NEOFORGE
       VERSION: "1.21.1"
+      # Pinned: installing a newer NeoForge downloads files that fail behind the network's
+      # TLS inspection (PKIX errors), and the server can't start until the install succeeds.
+      NEOFORGE_VERSION: "21.1.268"
       MEMORY: ${MC_MEMORY:-8G}
 
       # Pufferfish's Skills only publishes beta builds, hence "skills:beta".
+      # MC_HORIZON_MOD=chunky swaps Distant Horizons for Chunky while pregenerating the world:
+      # Distant Horizons 3.3.3 crashes the server at startup when Chunky is installed.
       MODRINTH_PROJECTS: |
         when-dungeons-arise
         yungs-better-dungeons
         l_enders-cataclysm
-        distanthorizons
+        ${MC_HORIZON_MOD:-distanthorizons}
         waystones
         sophisticated-backpacks
         immersive-aircraft
@@ -55,7 +60,10 @@ services:
       SEED: "2786386421968123439"
       MOTD: "Dungeons & Cataclysm"
       MAX_PLAYERS: "10"
-      VIEW_DISTANCE: "10"
+      # Distant Horizons draws the terrain past the view distance, so keeping it short saves
+      # chunk generation without hiding the landscape.
+      VIEW_DISTANCE: "8"
+      SIMULATION_DISTANCE: "6"
       # Cataclysm bosses knock players into the air; without this the server kicks them for "flying".
       ALLOW_FLIGHT: "TRUE"
       # PVP Flagging decides who can fight (both players need /pvpFlag on);

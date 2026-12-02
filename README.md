@@ -217,16 +217,47 @@ Se conservan los operadores y la configuración de `data/config`. Se pierde todo
 
 Cada jugador debe borrar en su instancia las carpetas de este servidor dentro de `xaero/minimap`, `xaero/world-map` y `Distant_Horizons_server_data`. Si no, verá el mapa y el horizonte del mundo anterior.
 
+## Generar el mapa por adelantado
+
+Con el terreno ya generado, explorar no obliga al servidor a crearlo en el momento, que es lo que más lo atrasa. Conviene hacerlo cuando nadie esté jugando, porque usa casi toda la CPU. Distant Horizons 3.3.3 tumba el servidor si Chunky está instalado, así que mientras se pregenera, Chunky toma su lugar:
+
+```bash
+MC_HORIZON_MOD=chunky docker compose up -d
+docker compose logs -f minecraft
+```
+
+Cuando salga `Done (...)!`, sal de los logs con `Ctrl+C` y arranca la generación:
+
+```bash
+docker exec mc-dungeons rcon-cli chunky spawn
+docker exec mc-dungeons rcon-cli chunky radius 2000
+docker exec mc-dungeons rcon-cli chunky quiet 60
+docker exec mc-dungeons rcon-cli chunky start
+```
+
+Eso genera un cuadrado de 4000 × 4000 bloques alrededor del spawn y muestra el avance cada minuto en `docker compose logs -f minecraft`. `chunky pause` lo detiene guardando el avance y `chunky continue` lo retoma, también después de un reinicio. Cuando termine, vuelve a Distant Horizons:
+
+```bash
+docker exec -u 1000 mc-dungeons sh -c 'rm -f /data/mods/Chunky-*.jar'
+docker compose up -d
+```
+
 ## Actualizaciones de mods
 
 En cada arranque el servidor descarga la última versión compatible de cada mod. Si después de un reinicio alguien no puede entrar por "versión distinta", que actualice sus mods en el launcher (en Modrinth App, **Content → Update all**).
 
-Distant Horizons genera el terreno lejano en el servidor y lo guarda dentro de `data/`, así que usa más CPU y disco mientras haya jugadores explorando.
+NeoForge queda fijo en `NEOFORGE_VERSION` (21.1.268), para que un reinicio no intente instalar otra versión. Para actualizarlo, cambia ese valor.
+
+Distant Horizons genera el terreno lejano en el servidor y lo guarda dentro de `data/`, así que usa más CPU y disco mientras haya jugadores explorando. En el servidor está limitado a 2 hilos para que no le quite CPU al juego. Ese ajuste vive en `data/config/DistantHorizons.toml` y se cambia con este comando, que aplica en el siguiente reinicio:
+
+```bash
+docker exec -u 1000 mc-dungeons sed -i -E 's/^(\s*numberOfThreads = ).*/\12/' /data/config/DistantHorizons.toml
+```
 
 ## Problemas comunes
 
 - **`PKIX path building failed` en los logs:** un firewall de la red está interceptando o bloqueando HTTPS. El servidor necesita salir sin inspección SSL hacia `*.mojang.com`, `*.minecraft.net`, `*.minecraftservices.com`, `*.modrinth.com`, `*.neoforged.net` y `*.playit.gg`.
-- **El servidor se cae al arrancar con `Chunky is not loaded`:** Distant Horizons 3.3.3 intenta usar Chunky antes de que Chunky termine de cargar. No agregues Chunky mientras el servidor tenga Distant Horizons.
+- **El servidor se cae al arrancar con `Chunky is not loaded`:** Distant Horizons 3.3.3 intenta usar Chunky antes de que Chunky termine de cargar. No instales los dos juntos; para pregenerar, usa el cambio de [Generar el mapa por adelantado](#generar-el-mapa-por-adelantado).
 
 ## Agregar más mods
 
