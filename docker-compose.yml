@@ -21,6 +21,8 @@ services:
       # Pufferfish's Skills only publishes beta builds, hence "skills:beta".
       # MC_HORIZON_MOD=chunky swaps Distant Horizons for Chunky while pregenerating the world:
       # Distant Horizons 3.3.3 crashes the server at startup when Chunky is installed.
+      # Xaero's maps run here only to send every player's position to the players' maps
+      # (config/xaero); their status effects are off so players without the mods can still join.
       MODRINTH_PROJECTS: |
         when-dungeons-arise
         yungs-better-dungeons
@@ -44,6 +46,8 @@ services:
         modernfix
         ferrite-core
         custom-battleroyale
+        xaeros-minimap
+        xaeros-world-map
       MODRINTH_DOWNLOAD_DEPENDENCIES: required
 
       # ./config is copied into data/config on every start. Without this, a copy the mod

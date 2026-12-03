@@ -22,6 +22,7 @@ Servidor de Minecraft Java **NeoForge 1.21.1** con mazmorras y jefes, en Docker 
 | [Distant Horizons](https://modrinth.com/mod/distanthorizons) | Terreno lejano hasta el horizonte; el servidor lo envía a quien tenga el mod | Servidor y, opcional, jugadores |
 | [Lithium](https://modrinth.com/mod/lithium), [ModernFix](https://modrinth.com/mod/modernfix) y [FerriteCore](https://modrinth.com/mod/ferrite-core) | Rendimiento: menos CPU por tick, menos RAM y arranque más rápido, sin cambiar el juego | Servidor y, opcional, jugadores |
 | [Custom BattleRoyale](https://modrinth.com/mod/custom-battleroyale) | Partidas tipo Juegos del Hambre en una arena aparte del mundo | Servidor **y** jugadores |
+| [Xaero's Minimap](https://modrinth.com/mod/xaeros-minimap) + [Xaero's World Map](https://modrinth.com/mod/xaeros-world-map) | Minimapa y mapa completo; el servidor les manda la posición de todos los jugadores | Servidor y, opcional, jugadores |
 
 Los mods y sus dependencias (bibliotecas como Curios, Balm, GeckoLib o Placebo) se descargan solos desde Modrinth al arrancar.
 
@@ -99,10 +100,12 @@ Opcionales, cada jugador decide (no hacen falta para entrar):
 | Iris Shaders | Cargar shaders; necesita Sodium. Después, en **Add content → Shaders**, instalar uno como Photon Shaders |
 | Distant Horizons | Ver hasta el horizonte; como el servidor también lo tiene, el terreno lejano llega solo |
 | JEI | Ver todos los objetos y sus recetas; buscar `@cataclysm` para ver los del mod |
-| Xaero's Minimap + Xaero's World Map | Minimapa, mapa completo (**M**) y waypoints (**B**) |
+| Xaero's Minimap + Xaero's World Map | Minimapa, mapa completo (**M**) y waypoints (**B**), con todos los jugadores marcados |
 | Xaero's Maps x Waystones | Muestra las waystones en el mapa de Xaero's |
 
 Con shaders y Distant Horizons conviene darle 6–8 GB de RAM a la instancia (**Settings → Java and memory**).
+
+Con Xaero's, todos ven a todos en el mapa, también en la arena y con el PvP activo, y además salen marcas sobre los jugadores a través de las paredes. Esas marcas se apagan en los ajustes del minimapa (**Y**) con **In-World Tracked Players**.
 
 ## PvP
 
@@ -258,6 +261,7 @@ docker exec -u 1000 mc-dungeons sed -i -E 's/^(\s*numberOfThreads = ).*/\12/' /d
 
 - **`PKIX path building failed` en los logs:** un firewall de la red está interceptando o bloqueando HTTPS. El servidor necesita salir sin inspección SSL hacia `*.mojang.com`, `*.minecraft.net`, `*.minecraftservices.com`, `*.modrinth.com`, `*.neoforged.net` y `*.playit.gg`.
 - **El servidor se cae al arrancar con `Chunky is not loaded`:** Distant Horizons 3.3.3 intenta usar Chunky antes de que Chunky termine de cargar. No instales los dos juntos; para pregenerar, usa el cambio de [Generar el mapa por adelantado](#generar-el-mapa-por-adelantado).
+- **El mapa de Xaero's sale vacío o faltan waypoints:** el servidor elige qué mapa usa cada mundo, y puede haber elegido uno nuevo. Abre el mapa (**M**), haz clic en el ícono de abajo a la izquierda, elige el mapa anterior en la lista de arriba y confirma; los waypoints vuelven con él.
 
 ## Agregar más mods
 
