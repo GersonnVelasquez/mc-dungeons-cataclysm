@@ -173,6 +173,29 @@ Equipos, tiempos, lobby y botín se cambian en `config/battleroyale/`; esos arch
 
 Desde que se abre la primera partida y hasta reiniciar el servidor, `/battleroyale game toLobby` lleva a cualquier jugador al lobby, juegue o no. El mod no permite quitarlo.
 
+## Kits gratis
+
+Cuatro bloques de comando con un botón encima. Al presionar el botón, el jugador que está al lado recibe el kit, las veces que quiera.
+
+| Bloque | Qué da |
+|---|---|
+| Kit de avión | Biplano, ballesta pesada, cuatro mejoras (motor de Nether, caldera de acero, refuerzo del casco y giroscopio), 64 flechas, 16 cohetes y 16 bloques de carbón |
+| Cohetes | 64 cohetes de duración 3, los que más impulsan |
+| Flechas | 64 flechas, la munición de la ballesta pesada |
+| Set de hierro | Casco, peto, pantalones, botas, espada y escudo |
+
+El biplano llega desarmado. Colócalo y, en su inventario, pon la ballesta en la ranura del arma, las mejoras en sus cuatro ranuras, el carbón en la de combustible y los cohetes en la de propulsión. Las flechas van en el resto del inventario del avión, que es de donde las toma la ballesta.
+
+Para poner los bloques, el operador se para donde los quiere, mira hacia ese lado y escribe:
+
+```
+/function kits:construir
+```
+
+Quedan en fila, tres bloques adelante. Para quitarlos, rómpelos en creativo y borra los letreros con `/kill @e[type=minecraft:text_display,tag=kits,distance=..8]`.
+
+Lo que da cada bloque está en `datapacks/kits/data/kits/function/` y se copia al servidor en cada arranque.
+
 ## Comandos útiles
 
 Ejecutar un comando en la consola del servidor:
