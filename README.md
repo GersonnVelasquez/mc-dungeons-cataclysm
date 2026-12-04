@@ -19,7 +19,7 @@ Servidor de Minecraft Java **NeoForge 1.21.1** con mazmorras y jefes, en Docker 
 | [Mowzie's Mobs](https://modrinth.com/mod/mowzies-mobs) | Criaturas y jefes nuevos | Servidor **y** jugadores |
 | [Pufferfish's Skills](https://modrinth.com/mod/skills) + [Default Skill Trees](https://modrinth.com/mod/default-skill-trees) | Árboles de habilidades que se suben con experiencia (tecla **K**) | Servidor **y** jugadores |
 | [PVP Flagging](https://modrinth.com/mod/pvp-flagging) | PvP opcional: solo pelean los que lo activan con `/pvpFlag`, y los operadores pueden crear zonas PvP | Servidor **y** jugadores |
-| [Distant Horizons](https://modrinth.com/mod/distanthorizons) | Terreno lejano hasta el horizonte; el servidor lo envía a quien tenga el mod | Servidor y, opcional, jugadores |
+| [Distant Horizons](https://modrinth.com/mod/distanthorizons) | Terreno lejano hasta el horizonte; el servidor lo envía a quien tenga el mod en la misma versión | Servidor y, opcional, jugadores |
 | [Lithium](https://modrinth.com/mod/lithium), [ModernFix](https://modrinth.com/mod/modernfix) y [FerriteCore](https://modrinth.com/mod/ferrite-core) | Rendimiento: menos CPU por tick, menos RAM y arranque más rápido, sin cambiar el juego | Servidor y, opcional, jugadores |
 | [Custom BattleRoyale](https://modrinth.com/mod/custom-battleroyale) | Partidas tipo Juegos del Hambre en una arena aparte del mundo | Servidor **y** jugadores |
 | [Xaero's Minimap](https://modrinth.com/mod/xaeros-minimap) + [Xaero's World Map](https://modrinth.com/mod/xaeros-world-map) | Minimapa y mapa completo; el servidor les manda la posición de todos los jugadores | Servidor y, opcional, jugadores |
@@ -98,7 +98,7 @@ Opcionales, cada jugador decide (no hacen falta para entrar):
 | Sodium | Más FPS |
 | ModernFix, FerriteCore, ImmediatelyFast, Entity Culling, More Culling, Dynamic FPS | Más FPS y menos RAM; Dynamic FPS además baja los FPS con el juego minimizado. Ninguno cambia el juego |
 | Iris Shaders | Cargar shaders; necesita Sodium. Después, en **Add content → Shaders**, instalar uno como Photon Shaders |
-| Distant Horizons | Ver hasta el horizonte; como el servidor también lo tiene, el terreno lejano llega solo |
+| Distant Horizons | Ver hasta el horizonte; como el servidor también lo tiene, el terreno lejano llega solo si tienes la misma versión que el servidor |
 | JEI | Ver todos los objetos y sus recetas; buscar `@cataclysm` para ver los del mod |
 | Xaero's Minimap + Xaero's World Map | Minimapa, mapa completo (**M**) y waypoints (**B**), con todos los jugadores marcados |
 | Xaero's Maps x Waystones | Muestra las waystones en el mapa de Xaero's |
@@ -272,6 +272,8 @@ docker compose up -d
 ## Actualizaciones de mods
 
 En cada arranque el servidor descarga la última versión compatible de cada mod. Si después de un reinicio alguien no puede entrar por "versión distinta", que actualice sus mods en el launcher (en Modrinth App, **Content → Update all**).
+
+Distant Horizons no da ese aviso: con otra versión se entra igual, pero el terreno lejano deja de llegar del servidor y cada uno ve solo lo que ya recorrió. Se arregla actualizándolo igual que los demás mods.
 
 NeoForge queda fijo en `NEOFORGE_VERSION` (21.1.268), para que un reinicio no intente instalar otra versión. Para actualizarlo, cambia ese valor.
 
