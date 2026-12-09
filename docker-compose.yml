@@ -16,7 +16,11 @@ services:
       # Pinned: installing a newer NeoForge downloads files that fail behind the network's
       # TLS inspection (PKIX errors), and the server can't start until the install succeeds.
       NEOFORGE_VERSION: "21.1.268"
-      MEMORY: ${MC_MEMORY:-8G}
+      MEMORY: ${MC_MEMORY:-10G}
+      # Aikar's G1 settings keep garbage-collection pauses short; players feel long ones as stutter.
+      USE_AIKAR_FLAGS: "true"
+      # The backups container pauses saving through RCON, so both containers need the same password.
+      RCON_PASSWORD: ${RCON_PASSWORD:?Falta RCON_PASSWORD en el archivo .env}
 
       # Pufferfish's Skills only publishes beta builds, hence "skills:beta".
       # MC_HORIZON_MOD=chunky swaps Distant Horizons for Chunky while pregenerating the world:
@@ -45,6 +49,7 @@ services:
         lithium
         modernfix
         ferrite-core
+        spark
         custom-battleroyale
         xaeros-minimap
         xaeros-world-map
@@ -70,6 +75,8 @@ services:
       # chunk generation without hiding the landscape.
       VIEW_DISTANCE: "8"
       SIMULATION_DISTANCE: "6"
+      # Chunk saves stop waiting for the disk; a power cut can lose the last seconds of changes.
+      SYNC_CHUNK_WRITES: "false"
       # Cataclysm bosses knock players into the air; without this the server kicks them for "flying".
       ALLOW_FLIGHT: "TRUE"
       # PVP Flagging decides who can fight (both players need /pvpFlag on);
@@ -90,5 +97,26 @@ services:
     network_mode: host
     environment:
       SECRET_KEY: ${PLAYIT_SECRET_KEY:?Falta PLAYIT_SECRET_KEY en el archivo .env}
+    depends_on:
+      - minecraft
+
+  backups:
+    image: itzg/mc-backup
+    container_name: mc-backups
+    restart: unless-stopped
+    environment:
+      RCON_HOST: minecraft
+      RCON_PASSWORD: ${RCON_PASSWORD:?Falta RCON_PASSWORD en el archivo .env}
+      INITIAL_DELAY: 10m
+      BACKUP_INTERVAL: 12h
+      # After a backup with nobody online, the next one waits until someone joins.
+      PAUSE_IF_NO_PLAYERS: "true"
+      PRUNE_BACKUPS_DAYS: "7"
+      TAR_COMPRESS_METHOD: zstd
+      # Distant Horizons rebuilds its terrain database by itself, so backups leave it out.
+      EXCLUDES: "*.jar,cache,logs,*.tmp,*DistantHorizons.sqlite*"
+    volumes:
+      - ./data:/data:ro
+      - ./backups:/backups
     depends_on:
       - minecraft

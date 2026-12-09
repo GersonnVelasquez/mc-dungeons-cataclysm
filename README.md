@@ -21,6 +21,7 @@ Servidor de Minecraft Java **NeoForge 1.21.1** con mazmorras y jefes, en Docker 
 | [PVP Flagging](https://modrinth.com/mod/pvp-flagging) | PvP opcional: solo pelean los que lo activan con `/pvpFlag`, y los operadores pueden crear zonas PvP | Servidor **y** jugadores |
 | [Distant Horizons](https://modrinth.com/mod/distanthorizons) | Terreno lejano hasta el horizonte; el servidor lo envía a quien tenga el mod en la misma versión | Servidor y, opcional, jugadores |
 | [Lithium](https://modrinth.com/mod/lithium), [ModernFix](https://modrinth.com/mod/modernfix) y [FerriteCore](https://modrinth.com/mod/ferrite-core) | Rendimiento: menos CPU por tick, menos RAM y arranque más rápido, sin cambiar el juego | Servidor y, opcional, jugadores |
+| [spark](https://modrinth.com/mod/spark) | Mide qué hace lento al servidor (`/spark tps`, `/spark profiler`) | Solo servidor |
 | [Custom BattleRoyale](https://modrinth.com/mod/custom-battleroyale) | Partidas tipo Juegos del Hambre en una arena aparte del mundo | Servidor **y** jugadores |
 | [Xaero's Minimap](https://modrinth.com/mod/xaeros-minimap) + [Xaero's World Map](https://modrinth.com/mod/xaeros-world-map) | Minimapa y mapa completo; el servidor les manda la posición de todos los jugadores | Servidor y, opcional, jugadores |
 
@@ -46,7 +47,8 @@ En `.env` rellena:
 
 - `PLAYIT_SECRET_KEY`: en playit.gg entra a **Add Agent → Docker** y copia la clave secreta.
 - `MC_OPS`: tu nick de Minecraft, para tener permisos de operador.
-- `MC_MEMORY`: RAM del servidor (por defecto `8G`).
+- `MC_MEMORY`: RAM del servidor (por defecto `10G`). Usa la configuración de memoria de Aikar, que evita pausas largas al limpiar la memoria.
+- `RCON_PASSWORD`: una contraseña cualquiera; con ella los respaldos automáticos le piden al servidor que pause el guardado mientras copian el mundo. Genera una con `openssl rand -hex 16`.
 
 Arranca todo:
 
@@ -220,14 +222,13 @@ docker compose restart minecraft
 docker compose pull && docker compose up -d
 ```
 
-Copia de seguridad del mundo:
+Copias de seguridad: el contenedor `mc-backups` copia `data/` en `backups/` cada 12 horas mientras haya gente jugando y borra las de más de 7 días. Deja fuera los mods, los logs y la base de datos de Distant Horizons, que se vuelve a generar sola. Los archivos quedan a nombre de root. Para hacer una en este momento:
 
 ```bash
-mkdir -p backups
-docker compose stop minecraft
-tar czf backups/mundo-$(date +%F).tar.gz data
-docker compose start minecraft
+docker compose exec backups backup now
 ```
+
+Ver si el servidor se atrasa: en el juego, como operador, `/spark tps` muestra los TPS y cuánto tarda cada tick, con los picos. Para ver qué consume ese tiempo, `/spark profiler start` y, unos minutos después, `/spark profiler stop`, que da un enlace con el detalle; ese informe se sube a la página de spark.
 
 Empezar un mundo nuevo (el anterior queda guardado en `backups/`):
 
