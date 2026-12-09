@@ -222,10 +222,20 @@ docker compose restart minecraft
 docker compose pull && docker compose up -d
 ```
 
-Copias de seguridad: el contenedor `mc-backups` copia `data/` en `backups/` cada 12 horas mientras haya gente jugando y borra las de más de 7 días. Deja fuera los mods, los logs y la base de datos de Distant Horizons, que se vuelve a generar sola. Los archivos quedan a nombre de root. Para hacer una en este momento:
+Copias de seguridad: el contenedor `mc-backups` copia `data/` en `backups/` cada 12 horas mientras haya gente jugando y borra las de más de 7 días. Deja fuera los mods, los logs y la base de datos de Distant Horizons, que se vuelve a generar sola. Para hacer una en este momento:
 
 ```bash
 docker compose exec backups backup now
+```
+
+Volver a un respaldo. Dentro del archivo las rutas son relativas a `data/`, y esto saca solo el mundo. La primera vez instala `zstd`, que abre ese formato:
+
+```bash
+sudo apt install -y zstd
+docker compose stop minecraft
+mv data/world data/world-antes-de-restaurar
+tar -xf backups/world-AAAAMMDD-HHMMSS.tar.zst -C data ./world
+docker compose start minecraft
 ```
 
 Ver si el servidor se atrasa: en el juego, como operador, `/spark tps` muestra los TPS y cuánto tarda cada tick, con los picos. Para ver qué consume ese tiempo, `/spark profiler start` y, unos minutos después, `/spark profiler stop`, que da un enlace con el detalle; ese informe se sube a la página de spark.
